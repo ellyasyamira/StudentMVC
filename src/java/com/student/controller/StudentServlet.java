@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -26,6 +25,13 @@ public class StudentServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        String action = request.getParameter("action");
+        if ("new".equals(action)) {
+            RequestDispatcher dispatcher = request.getRequestDispatcher("add-student.jsp");
+            dispatcher.forward(request, response);
+            return;
+        }
+
         try {
             List<Student> listStudents = studentDAO.getAllStudents();
             request.setAttribute("studentList", listStudents);
@@ -36,30 +42,28 @@ public class StudentServlet extends HttpServlet {
         }
     }
 
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet StudentServlet</title>");
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet StudentServlet at " + request.getContextPath() + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    }
-
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
-    }
+        request.setCharacterEncoding("UTF-8");
 
-    @Override
-    public String getServletInfo() {
-        return "Short description";
+        String matricNo = request.getParameter("matricNo");
+        String name = request.getParameter("name");
+        String email = request.getParameter("email");
+        String program = request.getParameter("program");
+
+        Student newStudent = new Student();
+        newStudent.setMatricNo(matricNo);
+        newStudent.setName(name);
+        newStudent.setEmail(email);
+        newStudent.setProgram(program);
+
+        try {
+            studentDAO.addStudent(newStudent);
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+
+        response.sendRedirect("students");
     }
 }

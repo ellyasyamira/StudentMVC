@@ -15,9 +15,10 @@
     </head>
     <body>
         <h2>Student Records (MVC Pattern)</h2> 
+        <p><a href="students?action=new">+ Add New Student</a></p>
         <table border="1" cellpadding="8" cellspacing="0">
  <thead>
- <tr>
+ <tr>   
  <th>ID</th>
  <th>Matric No</th>
  <th>Name</th>
